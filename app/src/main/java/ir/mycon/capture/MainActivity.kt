@@ -64,6 +64,7 @@ class MainActivity : AppCompatActivity(), GLSurfaceView.Renderer {
     private lateinit var guideDetail: TextView
     private lateinit var recordingStatus: TextView
     private lateinit var trackingPill: TextView
+    private lateinit var fieldOverlay: FieldOverlay
     private lateinit var projectPill: TextView
     private lateinit var gpsPill: TextView
     private lateinit var anchorPill: TextView
@@ -202,6 +203,8 @@ class MainActivity : AppCompatActivity(), GLSurfaceView.Renderer {
             )
         )
 
+        fieldOverlay = FieldOverlay(this) { if (recording) currentSessionDir else null }
+        root.addView(fieldOverlay.tag, FrameLayout.LayoutParams(-2,-2))
         topCard =
             Ui.card(
                 this,
@@ -300,6 +303,8 @@ class MainActivity : AppCompatActivity(), GLSurfaceView.Renderer {
                 }
             }
 
+        projectPill.setOnLongClickListener { fieldOverlay.configure(); true }
+        projectPill.contentDescription = "پروژه، نگه داشتن برای برنامه و کنترل AR"
         cameraPill =
             Ui.pill(
                 this,
@@ -940,6 +945,7 @@ class MainActivity : AppCompatActivity(), GLSurfaceView.Renderer {
         if (arResumed) {
             try {
                 glView.onPause()
+                fieldOverlay.reset()
                 arSession?.pause()
             } catch (_: Exception) {
             }
@@ -1003,6 +1009,7 @@ class MainActivity : AppCompatActivity(), GLSurfaceView.Renderer {
             }
 
             onArFrame(frame)
+            fieldOverlay.draw(frame.camera,viewportWidth,viewportHeight)
 
             val payload = modelPayload
             val pose =
@@ -1582,6 +1589,7 @@ class MainActivity : AppCompatActivity(), GLSurfaceView.Renderer {
                 detection
             )
 
+        fieldOverlay.observe(payload, estimate)
         if (estimate != null) {
             scaleCalibrator.update(
                 payload,
@@ -2051,6 +2059,7 @@ class MainActivity : AppCompatActivity(), GLSurfaceView.Renderer {
         val mp4 = File(dir, "arcore_recording.mp4")
 
         pendingTrackData.clear()
+        fieldOverlay.reset()
         sessionAnchors.clear()
         rejectedProjects.clear()
         latestAnchorLabel = "—"

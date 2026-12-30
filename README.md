@@ -198,3 +198,10 @@ Android capture keeps the UI minimal and automatically records only the sensor s
 - ARCore Raw Depth + confidence when supported
 
 Sampling is intentionally rate-limited per sensor so the added evidence does not unnecessarily inflate battery use or session size. A compact **Sensors** item in Tools shows what the current phone actually exposes. Each session also writes `sensor_manifest.json` with the real sensor vendor/name/range/resolution/rate and event counts.
+
+## Android • AR field review
+Long-press the project chip **before recording**. Paste a JSON array, for example
+```json
+[{"project":"P1","crs":"LOCAL","floor":"1","anchor":"WP01","wbs":"A01","title":"Wall","plan":40}]
+```
+Use actual project, CRS, floor (empty string if absent), surveyed QR ID and planned cumulative percent at the visit date. Only one task per QR in this pilot. Scan the matching MYCON QR, keep it in view. Three consecutive solves (≤2 px RMS, ≤5 cm between successive centres) enable the reprojected label. The label disappears on tracking loss or after 1.8 s without a valid solve. Tap during recording to log observed cumulative percent, planned percent and difference in percentage points in field_review.jsonl inside the session ZIP. These are unapproved observations, never MSP overrides. A printed QR or its colour alone cannot authenticate a surveyed coordinate. No automatic wall classification runs on the phone. For release QA validate camera rotation, stale/incorrect marker handling and ZIP replay on an ARCore phone.
